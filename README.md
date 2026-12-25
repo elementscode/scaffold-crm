@@ -14,7 +14,7 @@ creates a project from this scaffold.
 
 ## Sign-Ins
 
-The app runs at `http://localhost:4300` with no keys, and its database starts
+The app runs at `http://localhost:4000` with no keys, and its database starts
 with the demo data of a company that installs commercial refrigeration: its
 companies and people, open, won and lost deals, logged activities, tasks,
 invoices and payments, ending on the day the database is created. The public

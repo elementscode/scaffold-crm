@@ -122,7 +122,7 @@
   },
 
   server: {
-    port: env<number>("PORT", 4300),
+    port: env<number>("PORT", 4000),
     address: env("ADDRESS", "127.0.0.1"),
   },
 
