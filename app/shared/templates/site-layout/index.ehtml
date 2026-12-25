@@ -7,6 +7,7 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButtonLink,
   SidebarMenuItem,
 } from "@elements/ui/sidebar";
@@ -175,8 +176,10 @@ function areaOf(active: SitePage): string {
 
 /**
  * The frame every signed-in page shares: the sidebar with the areas of the
- * app, the signed-in person, and the page in the slot. The Inbox link
- * carries a live count of the person's unread conversations.
+ * app, the signed-in person, and the page in the slot. The Inbox row
+ * carries a live count of the person's unread conversations in a
+ * SidebarMenuBadge after the link. The link's last span stays its label,
+ * the element the sidebar hides while it is collapsed to icons.
  */
 <SiteLayout (
   active: SitePage = "",
@@ -204,12 +207,10 @@ function areaOf(active: SitePage): string {
             >
               <Icon name={link.icon} />
               <span>{link.label}</span>
-              <UnreadBadge
-                e:if={link.page === "inbox" && shell.unread}
-                unread={shell.unread}
-                class="site-unread app-shell-when-open"
-              />
             </SidebarMenuButtonLink>
+            <SidebarMenuBadge e:if={link.page === "inbox" && shell.unread}>
+              <UnreadBadge unread={shell.unread} />
+            </SidebarMenuBadge>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroupContent>
