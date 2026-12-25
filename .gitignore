@@ -2,6 +2,7 @@ node_modules/
 
 .elements/*
 !.elements/id
+!.elements/project.json
 dist/
 
 config/env/production.env
