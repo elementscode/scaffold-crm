@@ -1,4 +1,6 @@
-import { Request, Response, test, equal, assert } from "@elements/app";
+import { Request, Response, test, equal, assert, env, isDeployMachine } from "@elements/app";
+import * as auth from "@elements/auth";
+import config from "#config";
 import { DEMO_PASSWORD, DEMO_USERS } from "#app/demo/users";
 import { shownDemoUsers } from "./demo";
 import signInPage from "./index";
@@ -7,13 +9,26 @@ import signInPage from "./index";
  * The demo card of the sign-in page. It is drawn on a development machine
  * with the demo on and nowhere else: a deploy machine draws no demo name,
  * no demo email and no demo password.
+ *
+ * The tests run on a development machine and, in every deploy, on the
+ * deploy machine. Each test of one kind of machine runs its calls as that
+ * machine, so it checks the same thing in both places. The last two tests
+ * take the machine and the database as they are.
  */
 
-/* Runs a call as a deploy machine, which Elements marks in the environment. */
-async function onDeployMachine(call: () => Promise<void> | void): Promise<void> {
+/*
+ * Runs a call as a deploy machine or as a development machine. Elements
+ * marks a deploy machine in the environment, and isDeployMachine reads the
+ * mark on each call.
+ */
+async function onMachine(deploy: boolean, call: () => Promise<void> | void): Promise<void> {
   const before = process.env.ELEMENTS_DEPLOY_MACHINE;
 
-  process.env.ELEMENTS_DEPLOY_MACHINE = "1";
+  if (deploy) {
+    process.env.ELEMENTS_DEPLOY_MACHINE = "1";
+  } else {
+    delete process.env.ELEMENTS_DEPLOY_MACHINE;
+  }
 
   try {
     await call();
@@ -41,26 +56,65 @@ function showsDemo(page: string): boolean {
   return words.some((word) => page.includes(word));
 }
 
+/* True when a page holds the card with every demo user's name and email. */
+function showsEveryDemoUser(page: string): boolean {
+  const words = ["Or try the demo", ...DEMO_USERS.flatMap((demo) => [demo.name, demo.email])];
+
+  return words.every((word) => page.includes(word));
+}
+
 test("the demo card", () => {
-  test("lists the demo users on a development machine with the demo on, and nobody with it off", () => {
-    equal(shownDemoUsers(true), DEMO_USERS);
-    equal(shownDemoUsers(false), []);
+  test("lists the demo users on a development machine with the demo on, and nobody with it off", async () => {
+    await onMachine(false, () => {
+      equal(shownDemoUsers(true), DEMO_USERS);
+      equal(shownDemoUsers(false), []);
+    });
   });
 
   test("lists nobody on a deploy machine, whatever DEMO says", async () => {
-    await onDeployMachine(() => {
+    await onMachine(true, () => {
       equal(shownDemoUsers(true), []);
       equal(shownDemoUsers(false), []);
       equal(shownDemoUsers(), []);
     });
   });
 
+  test("the sign-in page of a development machine draws the card when the demo is on", async () => {
+    await onMachine(false, () => {
+      const page = signInHtml();
+
+      assert(page.includes("Sign In"), "not the sign-in page");
+      equal(showsEveryDemoUser(page), config.demo.enabled);
+      equal(showsDemo(page), config.demo.enabled);
+    });
+  });
+
   test("the sign-in page of a deploy machine holds no demo name, email or password", async () => {
-    await onDeployMachine(() => {
+    await onMachine(true, () => {
       const page = signInHtml();
 
       assert(page.includes("Sign In"), "not the sign-in page");
       equal(showsDemo(page), false);
     });
+  });
+
+  test("the machine the tests run on lists the demo users when it is a development machine, and nobody when it is a deploy machine", () => {
+    equal(shownDemoUsers(true), isDeployMachine() ? [] : DEMO_USERS);
+    equal(shownDemoUsers(false), []);
+  });
+
+  test("the demo users are rows of the development database with their roles, and of no other environment's", () => {
+    const development = env() === "development";
+
+    for (const demo of DEMO_USERS) {
+      const user = auth.findUserByEmail(demo.email);
+
+      if (development) {
+        equal(user?.name, demo.name, demo.email);
+        equal(user?.roles, [...demo.roles].sort(), demo.email);
+      } else {
+        equal(user, undefined, demo.email);
+      }
+    }
   });
 });

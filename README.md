@@ -31,6 +31,10 @@ six on a card. Every demo user's password is `demo-password`.
   changes the deals and companies they own and the tasks on them, and gets
   the Forecast and Sales pages for their own deals.
 
+The role names `sales`, `manager` and `admin` are declared in
+`app/migrations/20261224200000-role-names.migration.sql`, which every
+environment applies.
+
 ## Tour
 
 1. Signed out, send the "Talk to sales" form of the home page, `/`. Then
@@ -246,17 +250,25 @@ elements deploy
 tests, applies the migrations and serves the app. For the first machine,
 follow `elements man deploy/aws`. `elements man deploy` has the rest.
 
+A deploy reads `config/env/production.env`, a file git ignores. Before the
+first deploy, run these three lines from the project folder. Each writes one
+signing secret, a long random value, to that file:
+
+```bash Terminal
+printf 'EMAIL_SIGNING_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf 'INVOICE_TOKEN_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+printf 'OWNER_SETUP_SECRET=%s\n' "$(openssl rand -hex 32)" >> config/env/production.env
+```
+
+Email is optional. `EMAIL_LIVE=true` with `SMTP_HOST`, `SMTP_USER` and
+`SMTP_PASSWORD` in the same file sends the emails, and `elements man
+deploy/email` writes those lines for Amazon SES. `SES_CONFIGURATION_SET` and
+`SES_SNS_TOPIC_ARN` record each delivery, bounce and complaint.
+
 The demo migration applies in development only, so a deploy starts with the
-chart of accounts. Put these in `config/env/production.env` before the first
-deploy:
-
-- `DEMO=false`.
-- `EMAIL_SIGNING_SECRET`, `INVOICE_TOKEN_SECRET` and `OWNER_SETUP_SECRET`,
-  each a long random value.
-- The email settings.
-
-After the deploy, open `/signup#setup=<your OWNER_SETUP_SECRET>` and create
-your account. That account is the owner.
+chart of accounts and the role names. After the deploy, open
+`/signup#setup=<the value of OWNER_SETUP_SECRET>` once and create your
+account. That account is the owner.
 
 ## Changes
 
