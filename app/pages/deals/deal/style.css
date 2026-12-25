@@ -1,0 +1,26 @@
+@import "#app/shared/styles/page.css";
+@import "#app/shared/styles/record.css";
+
+/* The invoice a won deal made: its number, its state and its amount on one
+   line, the amount at the end. */
+.deal-invoice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.deal-invoice-number {
+  font-weight: var(--weight-medium);
+}
+
+.deal-invoice-state {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+.deal-invoice-amount {
+  font-variant-numeric: tabular-nums;
+}

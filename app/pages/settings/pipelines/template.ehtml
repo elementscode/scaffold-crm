@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { PipelinesData } from "@elements/crm-deals/pages/pipelines";
+import { Pipelines } from "@elements/crm-deals/pages/pipelines/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-settings-pipelines" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: PipelinesData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The pipelines, their stages and the reasons a deal is lost.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="pipelines">
+      <Pipelines
+        {data}
+        links={{
+          // The package names this link "Deals", so it leads to the Deals page.
+          board: "/b/deals",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

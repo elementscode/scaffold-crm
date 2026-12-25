@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { Button } from "@elements/ui/button";
+
+/* home is where the Home button leads: the sales application for a person
+   who works in sales, and the public site for anyone else. */
+<html lang="en" class="page-errors-forbidden" (
+  home: string = "/",
+)>
+  <head>
+    <title>No Access</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body class="error-page center">
+    <main class="error-panel stack">
+      <p class="eyebrow">Error 403</p>
+      <h1>You do not have access to this page.</h1>
+      <p>Your account does not have the role this page needs. The owner can change your roles on the Users page.</p>
+      <nav class="cluster error-actions">
+        <form class="sign-out" method="post" action="/signout">
+          <button type="submit" class="button is-primary">Sign in as someone else</button>
+        </form>
+        <a href={home} class="button is-ghost">Home</a>
+        <Button variant="ghost" onclick={() => history.back()}>Go back</Button>
+      </nav>
+    </main>
+  </body>
+</html>

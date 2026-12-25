@@ -1,0 +1,233 @@
+import "./style.css";
+import { Icon, IconName } from "@elements/ui/icon";
+import { AppShell } from "@elements/ui/app-shell";
+import { CommandMenu, CommandMenuItem } from "@elements/ui/command-menu";
+import {
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButtonLink,
+  SidebarMenuItem,
+} from "@elements/ui/sidebar";
+import { UnreadBadge } from "@elements/work-chat/templates/unread-badge";
+import { Shell } from "#app/shared/site";
+
+/** The pages of the sidebar. A page names itself so its link is marked. */
+export type SitePage =
+  | "today"
+  | "pipeline"
+  | "deals"
+  | "forecast"
+  | "metrics"
+  | "companies"
+  | "people"
+  | "import"
+  | "tasks"
+  | "activities"
+  | "inbox"
+  | "invoices"
+  | "statements"
+  | "journal"
+  | "accounts"
+  | "books-check"
+  | "email-log"
+  | "suppressions"
+  | "pipelines"
+  | "outcomes"
+  | "users"
+  | "security"
+  | "";
+
+/** Who a link is shown to: everyone in sales, a sales manager, or an admin. */
+type Audience = "sales" | "manager" | "admin";
+
+interface PageLink {
+  page: SitePage;
+  label: string;
+  href: string;
+  icon: IconName;
+  audience: Audience;
+}
+
+/** One area of the app, and the pages in it. */
+interface Area {
+  label: string;
+  pages: PageLink[];
+}
+
+/* The menu of the sales application, written by hand. The order follows a
+   rep's day: today, then selling (the pipeline, the deals, the forecast and
+   the numbers, a rep's own and a manager's for the team), then who the team sells to, then
+   the work around a deal (tasks, what was logged, the conversations), then
+   what a won deal becomes (its invoice), then the books an invoice posts
+   to, then the record of the email the app sent, then settings. No two
+   links share an icon. Each package's README names the path, label and icon
+   of its pages. */
+const AREAS: Area[] = [
+  {
+    label: "Today",
+    pages: [
+      { page: "today", label: "Today", href: "/b", icon: "layout-dashboard", audience: "sales" },
+    ],
+  },
+  {
+    label: "Sales",
+    pages: [
+      { page: "pipeline", label: "Pipeline", href: "/b/pipeline", icon: "list-ordered", audience: "sales" },
+      { page: "deals", label: "Deals", href: "/b/deals", icon: "list", audience: "sales" },
+      { page: "forecast", label: "Forecast", href: "/b/forecast", icon: "trending-up", audience: "sales" },
+      { page: "metrics", label: "Sales", href: "/b/metrics", icon: "hash", audience: "sales" },
+    ],
+  },
+  {
+    label: "Contacts",
+    pages: [
+      { page: "companies", label: "Companies", href: "/b/companies", icon: "folder", audience: "sales" },
+      { page: "people", label: "People", href: "/b/people", icon: "user", audience: "sales" },
+      { page: "import", label: "Import", href: "/b/import", icon: "upload", audience: "manager" },
+    ],
+  },
+  {
+    label: "Work",
+    pages: [
+      { page: "tasks", label: "Tasks", href: "/b/tasks", icon: "list-checks", audience: "sales" },
+      { page: "activities", label: "Activities", href: "/b/activities", icon: "clock", audience: "sales" },
+      { page: "inbox", label: "Inbox", href: "/b/inbox", icon: "inbox", audience: "sales" },
+    ],
+  },
+  {
+    label: "Billing",
+    pages: [
+      { page: "invoices", label: "Invoices", href: "/b/invoices", icon: "file-text", audience: "manager" },
+    ],
+  },
+  {
+    label: "Books",
+    pages: [
+      { page: "statements", label: "Statements", href: "/b/books/statements", icon: "clipboard", audience: "manager" },
+      { page: "journal", label: "Journal", href: "/b/books/journal", icon: "align-left", audience: "manager" },
+      { page: "accounts", label: "Accounts", href: "/b/books/accounts", icon: "align-justify", audience: "manager" },
+      { page: "books-check", label: "Books Check", href: "/b/books/check", icon: "shield", audience: "manager" },
+    ],
+  },
+  {
+    label: "Email",
+    pages: [
+      { page: "email-log", label: "Sent Email", href: "/b/email/messages", icon: "mail", audience: "admin" },
+      { page: "suppressions", label: "Suppressed Addresses", href: "/b/email/suppressions", icon: "at-sign", audience: "admin" },
+    ],
+  },
+  {
+    label: "Settings",
+    pages: [
+      { page: "pipelines", label: "Pipelines", href: "/b/settings/pipelines", icon: "settings", audience: "admin" },
+      { page: "outcomes", label: "Activity Outcomes", href: "/b/settings/outcomes", icon: "check-circle", audience: "admin" },
+      { page: "users", label: "Users", href: "/b/users", icon: "user-plus", audience: "admin" },
+      { page: "security", label: "Two-Factor", href: "/account/twofactor", icon: "key", audience: "sales" },
+    ],
+  },
+];
+
+/* Whether the signed-in person is shown a link. A page checks access itself:
+   this only keeps the menu to the pages a person can open. */
+function shown(link: PageLink, shell: Shell): boolean {
+  switch (link.audience) {
+    case "manager":
+      return shell.manager === true;
+
+    case "admin":
+      return shell.admin === true;
+
+    default:
+      return true;
+  }
+}
+
+/* The areas with the links a person is shown, without the areas left empty. */
+function areasFor(shell: Shell): Area[] {
+  return AREAS
+    .map((area) => ({ label: area.label, pages: area.pages.filter((link) => shown(link, shell)) }))
+    .filter((area) => area.pages.length > 0);
+}
+
+/* Every page a person is shown, for the search menu in the bar over the
+   page: its name, its link, its icon, and its area as the heading. */
+function pagesFor(shell: Shell): CommandMenuItem[] {
+  return areasFor(shell).flatMap((area) => {
+    return area.pages.map((link) => {
+      return {
+        label: link.label,
+        href: link.href,
+        group: area.label,
+        icon: link.icon,
+      };
+    });
+  });
+}
+
+/* The area a page is in, for the bar over the page. */
+function areaOf(active: SitePage): string {
+  const found = AREAS.find((area) => area.pages.some((link) => link.page === active));
+
+  return found?.label ?? "Today";
+}
+
+/**
+ * The frame every signed-in page shares: the sidebar with the areas of the
+ * app, the signed-in person, and the page in the slot. The Inbox link
+ * carries a live count of the person's unread conversations.
+ */
+<SiteLayout (
+  active: SitePage = "",
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  fill: boolean = false,
+)>
+  <AppShell open={shell.sidebarOpen} label="Main" fill={fill}>
+    <a slot="brand" class="site-brand" href="/b" aria-label="CRM">
+      <span class="site-brand-mark" aria-hidden="true">C</span>
+      <span class="site-brand-words app-shell-when-open">
+        <span class="site-brand-name">CRM</span>
+        <span class="site-brand-kind">Sales</span>
+      </span>
+    </a>
+
+    <SidebarGroup slot="nav" e:for={area of areasFor(shell)}>
+      <SidebarGroupLabel>{area.label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem e:for={link of area.pages}>
+            <SidebarMenuButtonLink
+              href={link.href}
+              isActive={link.page === active}
+              tooltip={link.label}
+            >
+              <Icon name={link.icon} />
+              <span>{link.label}</span>
+              <UnreadBadge
+                e:if={link.page === "inbox" && shell.unread}
+                unread={shell.unread}
+                class="site-unread app-shell-when-open"
+              />
+            </SidebarMenuButtonLink>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+
+    <div slot="user" class="site-user app-shell-when-open" e:if={shell.userName !== ""}>
+      <span class="site-user-name">{shell.userName}</span>
+      <span class="site-user-links">
+        <a class="link-action" href="/">Site</a>
+        <form class="sign-out" method="post" action="/signout">
+          <button type="submit" class="is-bare link-action">Sign out</button>
+        </form>
+      </span>
+    </div>
+
+    <p slot="header" class="site-bar-area">{areaOf(active)}</p>
+    <CommandMenu slot="header" items={pagesFor(shell)} />
+
+    <slot/>
+  </AppShell>
+</SiteLayout>

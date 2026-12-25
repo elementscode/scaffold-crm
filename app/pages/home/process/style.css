@@ -1,0 +1,47 @@
+@layer templates {
+  /* A step: its number, its name and what happens in it. The number is
+     counted by the list, so removing a step renumbers the ones after it. */
+  .home-process {
+    counter-reset: home-step;
+  }
+
+  /* The number, the name and the two gaps are 15rem together, the width of
+     a term and its gap in the equipment and service lists, so the text of
+     every block on the page starts on one edge. */
+  .home-process li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 10rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    counter-increment: home-step;
+  }
+
+  .home-process li::before {
+    content: counter(home-step);
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .home-process h3 {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0;
+  }
+
+  .home-process p {
+    max-width: 34em;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 40rem) {
+    .home-process li {
+      grid-template-columns: 2rem minmax(0, 1fr);
+    }
+
+    .home-process p {
+      grid-column: 2;
+    }
+  }
+}

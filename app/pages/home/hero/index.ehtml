@@ -1,0 +1,37 @@
+import "./style.css";
+import { ButtonLink } from "@elements/ui/button";
+
+/**
+ * The first block of the home page: what the company does in one sentence,
+ * the way to the "Talk to sales" form, and three facts a buyer asks first.
+ */
+<HomeHero>
+  <section class="home-hero">
+    <div class="home-hero-words">
+      <h1>Commercial refrigeration for kitchens, grocers and cold storage.</h1>
+      <p class="lede">
+        CRM designs, installs and maintains walk-in coolers, freezers and display cases. One company
+        does the site survey, the installation and the service after it.
+      </p>
+      <div class="home-hero-actions">
+        <ButtonLink variant="primary" size="lg" href="#contact">Talk to sales</ButtonLink>
+        <a class="home-hero-link" href="#process">See how a project runs</a>
+      </div>
+    </div>
+
+    <dl class="home-facts">
+      <div>
+        <dt>Service area</dt>
+        <dd>Ohio, Indiana and Kentucky</dd>
+      </div>
+      <div>
+        <dt>Site survey</dt>
+        <dd>Within five working days of your inquiry</dd>
+      </div>
+      <div>
+        <dt>Service calls</dt>
+        <dd>Answered day and night, every day of the year</dd>
+      </div>
+    </dl>
+  </section>
+</HomeHero>

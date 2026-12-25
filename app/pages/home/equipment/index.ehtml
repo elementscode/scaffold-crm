@@ -1,0 +1,42 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says what the company sells: each kind of
+ * equipment and what it is, in one ruled list.
+ */
+<HomeEquipment>
+  <section class="home-block" id="equipment" aria-labelledby="home-equipment-title">
+    <div class="home-block-head">
+      <h2 id="home-equipment-title">Equipment</h2>
+      <p>Each system is sized from a survey of your site and installed by our own technicians.</p>
+    </div>
+
+    <dl class="home-rows home-equipment">
+      <div>
+        <dt>Walk-in coolers and freezers</dt>
+        <dd>
+          Panel rooms from 6 by 8 feet to a full warehouse bay. The condensing unit is sized to the
+          room and to what you store in it.
+        </dd>
+      </div>
+      <div>
+        <dt>Display cases</dt>
+        <dd>
+          Open and glass door cases for grocery and convenience stores, piped to one rack or run as
+          single units.
+        </dd>
+      </div>
+      <div>
+        <dt>Kitchen refrigeration</dt>
+        <dd>Reach-in units, prep tables and under-counter units for a commercial kitchen.</dd>
+      </div>
+      <div>
+        <dt>Temperature monitoring</dt>
+        <dd>
+          A sensor in every unit. When a unit leaves its range, you get a text message and so does
+          our service desk.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</HomeEquipment>

@@ -1,0 +1,22 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { OutcomesData } from "@elements/crm-activities/pages/outcomes";
+import { Outcomes } from "@elements/crm-activities/pages/outcomes/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-settings-outcomes" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: OutcomesData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The outcomes a person picks for a call or a meeting.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="outcomes">
+      <Outcomes {data} />
+    </SiteLayout>
+  </body>
+</html>

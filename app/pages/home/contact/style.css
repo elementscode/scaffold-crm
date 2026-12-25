@@ -1,0 +1,68 @@
+@layer templates {
+  /*
+   * The form and the confirmation that replaces it are in one cell of a
+   * grid, so the cell is always as tall as the form. When the lead is sent
+   * the form is hidden, not removed, and the confirmation is drawn in its
+   * place: nothing under the block moves.
+   */
+  .home-lead {
+    display: grid;
+  }
+
+  .home-lead > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .home-lead-form {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* Two fields share a row only when each is wide enough to show its
+     message on one line. On a phone every field has a row of its own. */
+  .home-lead-form .form-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+
+  .home-lead[data-sent] .home-lead-form {
+    visibility: hidden;
+  }
+
+  .home-lead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  /* A message about no field, such as the server not answering. Its line
+     is there before it has text. */
+  .home-lead-error {
+    min-height: calc(var(--leading-snug) * 1em);
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  /* The confirmation is at the end of the cell, where the button was, so a
+     person who pressed the button on a phone sees it without scrolling. */
+  .home-lead-sent {
+    align-self: end;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .home-lead-sent h3 {
+    margin: 0;
+    font-size: var(--text-h3);
+  }
+
+  .home-lead-sent p {
+    max-width: 30em;
+    margin: var(--space-3) 0 0;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+}

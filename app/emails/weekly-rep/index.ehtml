@@ -1,0 +1,112 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { TaskLine } from "#app/shared/sales/tasks";
+import type { RepWeek } from "#app/shared/sales/week";
+
+/** What the email says: whose week it is, the week, and where the app is. */
+export interface WeeklyRepEmailData {
+  /** The name of the person the email goes to. */
+  name: string;
+
+  /** The days of the week, "Dec 21 to Dec 27". */
+  range: string;
+
+  /** The person's deals and tasks, each with the full address of its page. */
+  week: RepWeek;
+
+  /** True for a week with nothing in it, which is said in one line. */
+  clear: boolean;
+
+  /** The full address of the Today page. */
+  url: string;
+}
+
+/* "Due Dec 22, 2026", or "Was due Dec 18, 2026" for a task that is late. */
+function dueText(task: TaskLine): string {
+  return task.late ? `Was due ${task.due}` : `Due ${task.due}`;
+}
+
+/**
+ * The email a sales rep gets on Monday morning: their deals closing this
+ * week, their deals with no activity in two weeks and their tasks due.
+ * app/jobs/weekly-email.ts sends it, and app/shared/sales/week.ts counts it.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: WeeklyRepEmailData,
+)>
+  <head>
+    <title>Your week, {data.range}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body class="email weekly weekly-rep">
+    <Layout data={layout}>
+      <p>{data.name}, this is your week, {data.range}.</p>
+
+      <p e:if={data.clear}>Nothing is closing this week, no deal has gone quiet and no task is due.</p>
+
+      <div e:else>
+        <h2>Deals Closing This Week</h2>
+        <table
+          e:if={data.week.closing.length > 0}
+          class="weekly-list"
+          role="presentation"
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+        >
+          <tr e:for={deal of data.week.closing}>
+            <td class="weekly-name">
+              <a href={deal.href}>{deal.name}</a>
+              <span class="weekly-detail">{deal.stage}, closing {deal.close}</span>
+            </td>
+            <td class="weekly-figure">{deal.amount}</td>
+          </tr>
+        </table>
+        <p e:else class="weekly-none">No deal is expected to close this week.</p>
+
+        <h2>Quiet Deals</h2>
+        <table
+          e:if={data.week.quiet.length > 0}
+          class="weekly-list"
+          role="presentation"
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+        >
+          <tr e:for={deal of data.week.quiet}>
+            <td class="weekly-name">
+              <a href={deal.href}>{deal.name}</a>
+              <span class="weekly-detail">{deal.idle}</span>
+            </td>
+            <td class="weekly-figure">{deal.amount}</td>
+          </tr>
+        </table>
+        <p e:else class="weekly-none">Every open deal of yours has had activity in the last 14 days.</p>
+
+        <h2>Tasks</h2>
+        <table
+          e:if={data.week.tasks.length > 0}
+          class="weekly-list"
+          role="presentation"
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+        >
+          <tr e:for={task of data.week.tasks}>
+            <td class="weekly-name">
+              <a href={task.href}>{task.title}</a>
+            </td>
+            <td class={["weekly-figure", task.late ? "is-late" : ""]}>{dueText(task)}</td>
+          </tr>
+        </table>
+        <p e:else class="weekly-none">No task is due this week.</p>
+      </div>
+
+      <p class="weekly-action"><a class="button" href={data.url}>Open the app</a></p>
+    </Layout>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says how a project runs: its four steps
+ * in order, each a name and what happens in it. The list is numbered
+ * because the steps happen in this order.
+ */
+<HomeProcess>
+  <section class="home-block" id="process" aria-labelledby="home-process-title">
+    <div class="home-block-head">
+      <h2 id="home-process-title">Process</h2>
+      <p>A project has four steps, and one salesperson is your contact through all of them.</p>
+    </div>
+
+    <ol class="home-rows home-process">
+      <li>
+        <h3>Inquiry</h3>
+        <p>You send the form on this page. A salesperson replies within one working day.</p>
+      </li>
+      <li>
+        <h3>Site Survey</h3>
+        <p>
+          We measure the space, check the power and the drainage, and ask what you store and how
+          much of it.
+        </p>
+      </li>
+      <li>
+        <h3>Quote</h3>
+        <p>
+          You get one fixed price for the equipment and the installation, with the lead time of
+          each unit.
+        </p>
+      </li>
+      <li>
+        <h3>Installation</h3>
+        <p>
+          Our technicians install and start the equipment and show your staff how to run it. The
+          invoice is sent when the work is done.
+        </p>
+      </li>
+    </ol>
+  </section>
+</HomeProcess>

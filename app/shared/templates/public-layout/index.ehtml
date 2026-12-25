@@ -1,0 +1,69 @@
+import "./style.css";
+import { ButtonLink } from "@elements/ui/button";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+
+/** The pages of the header. A page names itself so its link is marked. */
+export type PublicPage = "home" | "";
+
+/**
+ * The frame of every page of the public site: the header with the company's
+ * name, the links and the way in, the page in the slot, and the footer. A
+ * person who works in sales sees a link to the sales application in place
+ * of sign in.
+ */
+<PublicLayout (
+  active: PublicPage = "",
+  viewer: Viewer = NOBODY,
+)>
+  <div class="pub">
+    <header class="pub-header">
+      <div class="page-shell pub-bar">
+        <a
+          class="pub-brand"
+          href="/"
+          aria-label="CRM, home"
+          aria-current={active === "home" ? "page" : undefined}
+        >
+          <span class="pub-mark" aria-hidden="true">C</span>
+          <span>CRM</span>
+        </a>
+
+        <nav class="pub-nav" aria-label="Site">
+          <a class="pub-link" href="/#equipment">Equipment</a>
+          <a class="pub-link" href="/#service">Service</a>
+          <a class="pub-link" href="/#process">Process</a>
+        </nav>
+
+        <div class="pub-actions" e:if={viewer.signedIn}>
+          <form class="sign-out" method="post" action="/signout">
+            <button type="submit" class="is-bare pub-link">Sign out</button>
+          </form>
+          <ButtonLink e:if={viewer.sales} variant="primary" size="sm" href="/b">Sales app</ButtonLink>
+          <ButtonLink e:else variant="primary" size="sm" href="/#contact">Talk to sales</ButtonLink>
+        </div>
+        <div class="pub-actions" e:else>
+          <a class="pub-link" href="/signin">Sign in</a>
+          <ButtonLink variant="primary" size="sm" href="/#contact">Talk to sales</ButtonLink>
+        </div>
+      </div>
+    </header>
+
+    <main class="pub-main">
+      <slot/>
+    </main>
+
+    <footer class="pub-footer">
+      <div class="page-shell pub-footer-row">
+        <p>CRM. Commercial refrigeration, Columbus, Ohio.</p>
+        <nav class="pub-footer-links" aria-label="Footer">
+          <a href="/#contact">Contact</a>
+          <a e:if={viewer.sales} href="/b">Sales app</a>
+          <form e:if={viewer.signedIn} class="sign-out" method="post" action="/signout">
+            <button type="submit" class="is-bare pub-footer-link">Sign out</button>
+          </form>
+          <a e:else href="/signin">Sign in</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+</PublicLayout>

@@ -1,0 +1,20 @@
+/* The app's color. --brand is the one token the business theme reads: the
+   accent, its hover, its tints, links, focus and the dark sidebar follow it
+   in light and in dark. The ramp is for the app's own marks (the brand
+   mark, the public pages). */
+@layer tokens {
+  :root {
+    --brand-50: oklch(0.985 0.006 272);
+    --brand-100: oklch(0.96 0.018 272);
+    --brand-200: oklch(0.92 0.036 272);
+    --brand-300: oklch(0.86 0.064 272);
+    --brand-400: oklch(0.72 0.120 272);
+    --brand-500: oklch(0.60 0.150 272);
+    --brand-600: oklch(0.50 0.150 272);
+    --brand-700: oklch(0.41 0.120 272);
+    --brand-800: oklch(0.32 0.090 272);
+    --brand-900: oklch(0.22 0.060 272);
+    --brand-950: oklch(0.14 0.040 272);
+    --brand: var(--brand-600);
+  }
+}

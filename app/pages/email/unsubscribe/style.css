@@ -1,0 +1,10 @@
+/* Loaded first, so the design system sets the order of its layers before a
+   package stylesheet names one. */
+@import "#app/shared/styles/page.css";
+
+@layer templates {
+  /* The same space over and under the page as an invoice's public page. */
+  .unsubscribe-page {
+    padding-block: var(--space-10) var(--space-16);
+  }
+}

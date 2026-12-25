@@ -1,0 +1,52 @@
+/* Signing out is a POST, so each "Sign out" is the button of a small form
+   and not a link. The form takes no box of its own, so its button sits
+   where a link would, and the button is drawn as the link it stands
+   beside: a link of the sidebar, of the public site's bar or of its
+   footer. */
+@layer templates {
+  .sign-out {
+    display: contents;
+  }
+
+  .sign-out > button.link-action,
+  .sign-out > button.pub-link,
+  .sign-out > button.pub-footer-link {
+    display: inline;
+    min-width: 0;
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
+  .sign-out > button.link-action {
+    color: var(--accent-deep);
+    font-weight: var(--weight-medium);
+  }
+
+  .sign-out > button.link-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .sign-out > button.pub-link {
+    color: var(--ink-soft);
+    font-size: var(--text-ui);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  .sign-out > button.pub-footer-link {
+    color: inherit;
+  }
+
+  .sign-out > button.pub-link:hover,
+  .sign-out > button.pub-footer-link:hover {
+    color: var(--ink);
+  }
+
+  .sign-out > button:focus-visible {
+    box-shadow: var(--focus-ring);
+  }
+}

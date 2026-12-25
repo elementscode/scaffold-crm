@@ -1,0 +1,26 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { Button } from "@elements/ui/button";
+
+/* home is where the Go home button leads: the sales application for a
+   person who works in sales, and the public site for anyone else. */
+<html lang="en" class="page-errors-not-found" (
+  home: string = "/",
+)>
+  <head>
+    <title>Page Not Found</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body class="error-page center">
+    <main class="error-panel stack">
+      <p class="eyebrow">Error 404</p>
+      <h1>Page not found.</h1>
+      <p>The page you're looking for doesn't exist or has moved.</p>
+      <nav class="cluster error-actions">
+        <a href={home} class="button is-primary">Go home</a>
+        <Button variant="ghost" onclick={() => history.back()}>Go back</Button>
+      </nav>
+    </main>
+  </body>
+</html>

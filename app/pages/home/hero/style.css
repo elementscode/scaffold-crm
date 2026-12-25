@@ -1,0 +1,68 @@
+@layer templates {
+  /* The sentence on the left, three facts on the right, and the facts under
+     the sentence on a narrow screen. */
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: end;
+    gap: var(--space-12);
+    padding-block: clamp(var(--space-8), 7vw, var(--space-20)) clamp(var(--space-12), 8vw, var(--space-24));
+  }
+
+  .home-hero h1 {
+    max-width: 14em;
+    margin: 0;
+    font-size: var(--text-display);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .home-hero .lede {
+    max-width: 32em;
+    margin: var(--space-6) 0 0;
+  }
+
+  .home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  .home-hero-link {
+    font-weight: var(--weight-medium);
+  }
+
+  /* The facts: a ruled list, each a small label over its value. */
+  .home-facts {
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .home-facts > div {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .home-facts dt {
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  .home-facts dd {
+    margin: var(--space-1) 0 0;
+    font-weight: var(--weight-medium);
+  }
+
+  @media (max-width: 56rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-10);
+    }
+
+    .home-facts {
+      max-width: 28rem;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { ActivitiesData } from "@elements/crm-activities/pages/activities";
+import { Activities } from "@elements/crm-activities/pages/activities/template";
+import { recordHref } from "#app/shared/links";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-work-activities" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ActivitiesData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="Every call, meeting, note and email the team logged.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="activities">
+      <Activities
+        {data}
+        links={{
+          subject: recordHref,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

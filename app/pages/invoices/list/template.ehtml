@@ -1,0 +1,29 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { InvoicesData } from "@elements/accounting-invoices/pages/invoices";
+import { Invoices } from "@elements/accounting-invoices/pages/invoices/template";
+import { companyHref, invoiceHref } from "#app/shared/links";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-invoices-list" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: InvoicesData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The invoices of won deals.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="invoices">
+      <Invoices
+        {data}
+        links={{
+          invoice: invoiceHref,
+          client: companyHref,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+@import "#app/shared/styles/email.css";
+
+/* The quoted message. Mail programs resolve no CSS variables, so the values
+   are written out. */
+.email .mention-text {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-left: 3px solid #d1d5db;
+  color: #374151;
+  white-space: pre-line;
+}

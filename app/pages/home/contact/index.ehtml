@@ -1,0 +1,164 @@
+import "./style.css";
+import { FieldErrors, ValidationError } from "@elements/app";
+import { Button } from "@elements/ui/button";
+import { Field } from "@elements/ui/field";
+import { FormRow } from "@elements/ui/form-section";
+import { Input } from "@elements/ui/input";
+import { Textarea } from "@elements/ui/textarea";
+import { LEAD_LIMITS, LeadInput, submitLead } from "#app/shared/leads";
+
+/** The "Talk to sales" form as a person types it. */
+interface LeadFormState extends LeadInput {
+  /** True from the click on the button until the server answers. */
+  sending: boolean;
+
+  /** True once the lead is saved: the confirmation is shown in place of the form. */
+  sent: boolean;
+
+  /** The messages of the last send, by the field each is about. */
+  errors: FieldErrors<LeadInput>;
+
+  /** A message of the last send that is about no field. */
+  error: string;
+}
+
+function blankLeadForm(): LeadFormState {
+  return {
+    name: "",
+    email: "",
+    company: "",
+    phone: "",
+    message: "",
+    sending: false,
+    sent: false,
+    errors: {},
+    error: "",
+  };
+}
+
+/* Sends the form. While one send is on its way a second click does nothing,
+   so a lead is sent once. A refused lead keeps the form with a message
+   under each field that is wrong. */
+function send(form: LeadFormState): void {
+  if (form.sending || form.sent) {
+    return;
+  }
+
+  form.sending = true;
+  form.error = "";
+
+  try {
+    submitLead({
+      name: form.name,
+      email: form.email,
+      company: form.company,
+      phone: form.phone,
+      message: form.message,
+    });
+
+    form.errors = {};
+    form.sent = true;
+  } catch (err) {
+    if (err instanceof ValidationError && err.errors) {
+      form.errors = err.errors;
+    } else {
+      form.errors = {};
+      form.error = "Your message was not sent. Send it again.";
+    }
+  } finally {
+    form.sending = false;
+  }
+}
+
+/**
+ * The last block of the home page: the "Talk to sales" form. A sent form
+ * becomes a lead in the sales application: a company, a person and an open
+ * deal nobody owns yet. The confirmation takes the form's place without
+ * changing the height of the block.
+ */
+<HomeContact (
+  private form: LeadFormState = blankLeadForm(),
+)>
+  <section class="home-block" id="contact" aria-labelledby="home-contact-title">
+    <div class="home-block-head">
+      <h2 id="home-contact-title">Contact</h2>
+      <p>
+        Say where your site is and what you need to keep cold. A salesperson replies within one
+        working day.
+      </p>
+    </div>
+
+    <div class="home-lead" data-sent={form.sent ? "" : undefined}>
+      <form
+        class="home-lead-form"
+        novalidate
+        aria-hidden={form.sent ? "true" : undefined}
+        onsubmit={() => send(form)}
+      >
+        <FormRow>
+          <Field label="Name" errors={form.errors.name ?? []}>
+            <Input
+              name="name"
+              value={form.name}
+              autocomplete="name"
+              maxlength={LEAD_LIMITS.name}
+            />
+          </Field>
+
+          <Field label="Work email" errors={form.errors.email ?? []}>
+            <Input
+              name="email"
+              type="email"
+              value={form.email}
+              autocomplete="email"
+              maxlength={LEAD_LIMITS.email}
+            />
+          </Field>
+        </FormRow>
+
+        <FormRow>
+          <Field label="Company" errors={form.errors.company ?? []}>
+            <Input
+              name="company"
+              value={form.company}
+              autocomplete="organization"
+              maxlength={LEAD_LIMITS.company}
+            />
+          </Field>
+
+          <Field label="Phone (optional)" errors={form.errors.phone ?? []}>
+            <Input
+              name="phone"
+              type="tel"
+              value={form.phone}
+              autocomplete="tel"
+              maxlength={LEAD_LIMITS.phone}
+            />
+          </Field>
+        </FormRow>
+
+        <Field label="Message" errors={form.errors.message ?? []}>
+          <Textarea
+            name="message"
+            value={form.message}
+            rows={5}
+            maxRows={5}
+            maxlength={LEAD_LIMITS.message}
+          />
+        </Field>
+
+        <div class="home-lead-actions">
+          <Button type="submit" variant="primary" size="lg" loading={form.sending}>Talk to sales</Button>
+          <p class="home-lead-error" role="alert">{form.error}</p>
+        </div>
+      </form>
+
+      <div class="home-lead-sent" role="status" e:if={form.sent}>
+        <h3>Message Received</h3>
+        <p>
+          Thank you, {form.name}. A salesperson will write to {form.email} within one working day.
+        </p>
+      </div>
+    </div>
+  </section>
+</HomeContact>

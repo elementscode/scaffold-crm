@@ -1,0 +1,196 @@
+@import "#app/shared/styles/page.css";
+
+/* The page is one column of lists, narrow enough to read a row across. */
+.today {
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+.today-section {
+  min-width: 0;
+}
+
+/* A list's heading, with the link to the page that holds the whole list at
+   the end of its line. */
+.today-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule-strong, var(--rule));
+}
+
+.today-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+/* The count of unread messages keeps its place beside the heading, so the
+   heading's line is as tall with a count as without one. */
+.today-head-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+}
+
+.today-head-link {
+  margin-left: auto;
+  font-size: var(--text-sm);
+}
+
+.today-note,
+.today-empty {
+  margin: 0;
+  padding: var(--space-3) 0;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+/* A list of tasks, deals or conversations on hairlines. The name takes the room, and the columns
+   after it are as wide as their longest entry, so stages, days and amounts
+   each line up down the list. --today-columns is how many follow the name. */
+.today-list {
+  --today-columns: 3;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--today-columns), auto);
+  column-gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-list.is-2 {
+  --today-columns: 1;
+}
+
+.today-list.is-5 {
+  --today-columns: 4;
+}
+
+.today-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-sm);
+}
+
+.today-row:first-child {
+  border-top: 0;
+}
+
+.today-row-name {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.today-row-name:hover {
+  text-decoration: underline;
+}
+
+/* The details of a row are one group in the markup. On a wide screen the
+   group draws no box, so each detail takes a column of the list. */
+.today-row-details {
+  display: contents;
+}
+
+.today-row-detail {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.today-row-detail.is-end {
+  text-align: right;
+}
+
+.today-row-detail.is-late {
+  color: var(--danger-ink, var(--danger));
+}
+
+.today-row-figure {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* On a narrow screen a row is the name with the amount at the end of its
+   line, and the details on one line under them. */
+@media (max-width: 48rem) {
+  .today-list {
+    display: block;
+  }
+
+  .today-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .today-row-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .today-row-figure {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .today-row-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .today-row-detail.is-end {
+    text-align: left;
+  }
+}
+
+/* The quarter as a statement: a name and an amount on each line, and the
+   sum on the last line under a rule. */
+.today-statement {
+  max-width: 28rem;
+  margin: 0;
+}
+
+.today-statement-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.today-statement-line dt {
+  color: var(--ink-soft);
+  font-weight: inherit;
+}
+
+.today-statement-line dd {
+  margin: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.today-statement-line.is-total {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.today-statement-line.is-total dt {
+  color: var(--ink);
+}

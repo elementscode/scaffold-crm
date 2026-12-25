@@ -1,0 +1,181 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { PageHeader } from "@elements/ui/page-header";
+import { UnreadBadge } from "@elements/work-chat/templates/unread-badge";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+import type { DealLine } from "#app/shared/sales/week";
+import type { ConversationLine, TodayData } from "./today";
+
+/* "1 unread message", "4 unread messages". */
+function messagesText(count: number): string {
+  return count === 1 ? "1 unread message" : `${count} unread messages`;
+}
+
+/* "1 mention of you", "2 mentions of you". */
+function mentionsText(count: number): string {
+  return count === 1 ? "1 mention of you" : `${count} mentions of you`;
+}
+
+/* What a conversation's row says after the deal's name. */
+function unreadText(line: ConversationLine): string {
+  if (line.unreadMentions === 0) {
+    return messagesText(line.unread);
+  }
+
+  return `${messagesText(line.unread)}, ${mentionsText(line.unreadMentions)}`;
+}
+
+/* The line over the conversations: everything the person has not read. */
+function unreadSummary(data: TodayData): string {
+  if (data.unreadMentions === 0) {
+    return `${messagesText(data.unread)}.`;
+  }
+
+  return `${messagesText(data.unread)}, ${mentionsText(data.unreadMentions)}.`;
+}
+
+/* The classes of a deal's close day, which is marked once the day has passed. */
+function closeClass(deal: DealLine, day: string): string {
+  const late = deal.closeOn !== null && deal.closeOn < day;
+
+  return late ? "today-row-detail is-late" : "today-row-detail";
+}
+
+/* The line under the conversations, for messages on records the list does not show. */
+function elsewhereText(data: TodayData): string {
+  if (data.conversations.length === 0) {
+    return "They are on companies and closed deals.";
+  }
+
+  return `${messagesText(data.unreadElsewhere)} on companies and closed deals.`;
+}
+
+/**
+ * Today: what needs the signed-in person now, as lists. Their tasks due,
+ * the deals closing this month, their deals with no activity in two weeks
+ * and the conversations they have not read. A manager also reads the
+ * team's quarter as a statement of three lines.
+ */
+<html lang="en" class="page-today" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: TodayData,
+)>
+  <head>
+    <title>Today</title>
+    <meta name="description" content="Tasks due, deals closing this month, quiet deals and unread conversations.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="today">
+      <div class="today stack is-xl">
+        <PageHeader title="Today" description={data.dayName} />
+
+        <section class="today-section" aria-labelledby="today-tasks">
+          <div class="today-head">
+            <h2 id="today-tasks">Tasks</h2>
+            <a class="today-head-link" href="/b/tasks?assignee=me">All my tasks</a>
+          </div>
+          <ul e:if={data.tasks.length > 0} class="today-list is-2">
+            <li e:for={task of data.tasks} class="today-row">
+              <a class="today-row-name" href={task.href}>{task.title}</a>
+              <span class="today-row-details">
+                <span class={["today-row-detail", "is-end", task.late ? "is-late" : ""]}>
+                  {task.due === "" ? "No due day" : task.due}
+                </span>
+              </span>
+            </li>
+          </ul>
+          <p e:else class="today-empty">No task of yours is due today, and none is overdue.</p>
+        </section>
+
+        <section class="today-section" aria-labelledby="today-closing">
+          <div class="today-head">
+            <h2 id="today-closing">Deals Closing This Month</h2>
+            <a class="today-head-link" href="/b/pipeline">Pipeline</a>
+          </div>
+          <ul e:if={data.closing.length > 0} class={["today-list", data.manager ? "is-5" : ""]}>
+            <li e:for={deal of data.closing} class="today-row">
+              <a class="today-row-name" href={deal.href}>{deal.name}</a>
+              <span class="today-row-details">
+                <span class="today-row-detail">{deal.stage}</span>
+                <span e:if={data.manager} class="today-row-detail">{deal.owner === "" ? "No owner" : deal.owner}</span>
+                <span class={closeClass(deal, data.day)}>{deal.close}</span>
+              </span>
+              <span class="today-row-figure">{deal.amount}</span>
+            </li>
+          </ul>
+          <p e:else class="today-empty">
+            {data.manager ? "No open deal" : "No open deal of yours"} is expected to close in {data.month}.
+          </p>
+        </section>
+
+        <section class="today-section" aria-labelledby="today-quiet">
+          <div class="today-head">
+            <h2 id="today-quiet">Quiet Deals</h2>
+          </div>
+          <ul e:if={data.quiet.length > 0} class="today-list">
+            <li e:for={deal of data.quiet} class="today-row">
+              <a class="today-row-name" href={deal.href}>{deal.name}</a>
+              <span class="today-row-details">
+                <span class="today-row-detail">{deal.stage}</span>
+                <span class="today-row-detail">{deal.idle}</span>
+              </span>
+              <span class="today-row-figure">{deal.amount}</span>
+            </li>
+          </ul>
+          <p e:else class="today-empty">Every open deal of yours has had activity in the last 14 days.</p>
+        </section>
+
+        <section class="today-section" aria-labelledby="today-conversations">
+          <div class="today-head">
+            <h2 id="today-conversations">Conversations</h2>
+            <span class="today-head-badge">
+              <UnreadBadge e:if={shell.unread} unread={shell.unread} />
+            </span>
+            <a class="today-head-link" href="/b/inbox">Inbox</a>
+          </div>
+          <p e:if={data.unread === 0 && data.unreadMentions === 0} class="today-empty">
+            You have read every conversation you follow.
+          </p>
+          <div e:else>
+            <p class="today-note">{unreadSummary(data)}</p>
+            <ul e:if={data.conversations.length > 0} class="today-list is-2">
+              <li e:for={line of data.conversations} class="today-row">
+                <a class="today-row-name" href={line.href}>{line.name}</a>
+                <span class="today-row-details">
+                  <span class="today-row-detail is-end">{unreadText(line)}</span>
+                </span>
+              </li>
+            </ul>
+            <p e:if={data.unreadElsewhere > 0} class="today-note">
+              {elsewhereText(data)} <a href="/b/inbox">Open the inbox</a>
+            </p>
+          </div>
+        </section>
+
+        <section e:if={data.quarter !== null} class="today-section" aria-labelledby="today-quarter">
+          <div class="today-head">
+            <h2 id="today-quarter">Team Forecast</h2>
+            <a class="today-head-link" href="/b/forecast">Forecast</a>
+          </div>
+          <p class="today-note">{data.quarter?.quarter}, every owner's deals.</p>
+          <dl class="today-statement">
+            <div class="today-statement-line">
+              <dt>Won so far</dt>
+              <dd>{data.quarter?.won}</dd>
+            </div>
+            <div class="today-statement-line">
+              <dt>Weighted open</dt>
+              <dd>{data.quarter?.weighted}</dd>
+            </div>
+            <div class="today-statement-line is-total">
+              <dt>Forecast</dt>
+              <dd>{data.quarter?.forecast}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </SiteLayout>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+import "./style.css";
+
+/**
+ * The block of the home page that says what a service agreement covers:
+ * three facts, each a term and its explanation, in one ruled list.
+ */
+<HomeService>
+  <section class="home-block" id="service" aria-labelledby="home-service-title">
+    <div class="home-block-head">
+      <h2 id="home-service-title">Service</h2>
+      <p>
+        A service agreement covers every unit we install. It also covers equipment you already own,
+        after we inspect it.
+      </p>
+    </div>
+
+    <dl class="home-rows home-service">
+      <div>
+        <dt>Planned maintenance</dt>
+        <dd>
+          Two visits a year. A technician cleans the coils, checks the door seals and the defrost,
+          and measures the refrigerant charge.
+        </dd>
+      </div>
+      <div>
+        <dt>Repairs</dt>
+        <dd>A technician is at your site within four hours of a call from inside the service area.</dd>
+      </div>
+      <div>
+        <dt>Records</dt>
+        <dd>
+          Every visit is written up with the readings the technician took, and the report is sent to
+          you the same day.
+        </dd>
+      </div>
+    </dl>
+  </section>
+</HomeService>

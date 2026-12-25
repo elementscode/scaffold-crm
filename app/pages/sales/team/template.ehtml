@@ -1,0 +1,27 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { TeamData } from "@elements/metrics-sales/pages/team";
+import { Team } from "@elements/metrics-sales/pages/team/template";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-sales-team" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: TeamData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The sales team by owner, conversion by stage and loss reasons.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="metrics">
+      <Team
+        {data}
+        links={{
+          overview: "/b/metrics",
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

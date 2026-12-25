@@ -1,0 +1,54 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { TimelineData } from "@elements/crm-activities/models";
+import { ActivityTimeline } from "@elements/crm-activities/templates/activity-timeline";
+import { Card, CardContent } from "@elements/ui/card";
+import type { ChatData } from "@elements/work-chat";
+import { Chat } from "@elements/work-chat/templates/chat";
+import type { TaskListData } from "@elements/work-tasks/models";
+import { TaskList } from "@elements/work-tasks/templates/task-list";
+import type { ClientData } from "@elements/work-clients/pages/client";
+import { Client } from "@elements/work-clients/pages/client/template";
+import { personHref, recordHref, taskHref } from "#app/shared/links";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+<html lang="en" class="page-companies-company" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: ClientData,
+  timeline: TimelineData,
+  tasks: TaskListData,
+  chat: ChatData,
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="One company: its people, deals, tasks, activity and conversation.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="companies">
+      <Client
+        {data}
+        links={{
+          clients: "/b/companies",
+          contact: personHref,
+        }}
+      >
+        <ActivityTimeline slot="activity" data={timeline} links={{ subject: recordHref }} />
+
+        <div slot="tasks" class="stack is-lg">
+          <Card title="Tasks">
+            <CardContent>
+              <TaskList data={tasks} links={{ task: taskHref }} />
+            </CardContent>
+          </Card>
+
+          <section class="record-chat" aria-label="Conversation">
+            <h2 class="record-chat-title">Conversation</h2>
+            <Chat data={chat} />
+          </section>
+        </div>
+      </Client>
+    </SiteLayout>
+  </body>
+</html>

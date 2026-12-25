@@ -1,0 +1,41 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+
+/** What the email says: who mentioned the reader, on which record, and the message. */
+export interface MentionEmailData {
+  /** The name of the person who wrote the message. */
+  by: string;
+
+  /** The name of the record the conversation is on, such as a deal's name. */
+  record: string;
+
+  /** The message as plain text, with each mention as "@" and a name. */
+  text: string;
+
+  /** The full address of the record's page. */
+  url: string;
+}
+
+/**
+ * The email a person gets when a message in a conversation mentions them.
+ * app/jobs/send-mention.ts sends it.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: MentionEmailData,
+)>
+  <head>
+    <title>{data.by} mentioned you</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body class="email mention">
+    <Layout data={layout}>
+      <p>{data.by} mentioned you on <strong>{data.record}</strong>:</p>
+      <p class="mention-text">{data.text}</p>
+      <p><a class="button" href={data.url}>Open the conversation</a></p>
+    </Layout>
+  </body>
+</html>

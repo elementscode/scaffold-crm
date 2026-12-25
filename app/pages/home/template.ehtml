@@ -1,0 +1,35 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import { PublicLayout } from "#app/shared/templates/public-layout";
+import { NOBODY, Viewer } from "#app/shared/viewer";
+import { HomeContact } from "./contact";
+import { HomeEquipment } from "./equipment";
+import { HomeHero } from "./hero";
+import { HomeProcess } from "./process";
+import { HomeService } from "./service";
+
+/*
+ * The home page of the public site. Each block is a template in its own
+ * folder beside this file. To remove a block, delete its tag below, its
+ * import above and its folder. To reorder the blocks, reorder the tags.
+ */
+<html lang="en" class="page-home" (
+  viewer: Viewer = NOBODY,
+)>
+  <head>
+    <title>CRM: commercial refrigeration, installed and maintained</title>
+    <meta name="description" content="CRM designs, installs and maintains walk-in coolers, freezers and display cases for kitchens, grocers and cold storage in Ohio, Indiana and Kentucky.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <PublicLayout active="home" {viewer}>
+      <div class="page-shell">
+        <HomeHero />
+        <HomeEquipment />
+        <HomeService />
+        <HomeProcess />
+        <HomeContact />
+      </div>
+    </PublicLayout>
+  </body>
+</html>

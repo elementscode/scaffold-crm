@@ -1,0 +1,63 @@
+@import "#app/shared/styles/email.css";
+
+/* The two weekly emails: lists of deals and tasks on hairlines, with a
+   name at the start of a row and a figure at its end, and the quarter as a
+   statement. The manager's email imports this file. Mail programs resolve
+   no CSS variables, so the values are written out. */
+.email.weekly h2 {
+  margin: 28px 0 4px;
+  font-size: 16px;
+}
+
+.email.weekly .weekly-list {
+  width: 100%;
+  margin: 0 0 8px;
+  border-collapse: collapse;
+}
+
+.email.weekly .weekly-list td {
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
+  font-size: 15px;
+}
+
+.email.weekly .weekly-name a {
+  color: #111827;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.email.weekly .weekly-detail {
+  display: block;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.email.weekly .weekly-figure {
+  padding-left: 16px;
+  color: #111827;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.email.weekly .weekly-figure.is-late {
+  color: #b91c1c;
+}
+
+.email.weekly .weekly-none {
+  margin: 8px 0 0;
+  color: #4b5563;
+  font-size: 15px;
+}
+
+/* The last line of a statement is its sum, under a rule. */
+.email.weekly .weekly-list tr.is-total td {
+  border-top: 2px solid #111827;
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.email.weekly .weekly-action {
+  margin: 28px 0 0;
+}

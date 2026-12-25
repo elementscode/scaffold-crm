@@ -1,0 +1,98 @@
+import "./style.css";
+import type { LayoutData } from "@elements/email/models";
+import { Layout } from "@elements/email/emails/layout/template";
+import type { ManagerWeek } from "#app/shared/sales/week";
+
+/** What the email says: last week's wins, the quarter, and where the forecast is. */
+export interface WeeklyManagerEmailData {
+  /** The name of the manager the email goes to. */
+  name: string;
+
+  /** The days of the week before, "Dec 14 to Dec 20". */
+  range: string;
+
+  /** What the team won and the quarter's statement, each deal with the full address of its page. */
+  week: ManagerWeek;
+
+  /** "3 deals", for the line that says what was won. */
+  wonCount: string;
+
+  /** The full address of the Forecast page. */
+  url: string;
+}
+
+/**
+ * The email a sales manager gets on Monday morning: the deals the team won
+ * last week with their owners and their sum, and the quarter's forecast as
+ * a statement of three lines. app/jobs/weekly-email.ts sends it, and
+ * app/shared/sales/week.ts counts it.
+ *
+ * @email
+ */
+<html lang="en" (
+  layout: LayoutData,
+  data: WeeklyManagerEmailData,
+)>
+  <head>
+    <title>Last week, {data.range}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body class="email weekly weekly-manager">
+    <Layout data={layout}>
+      <p e:if={data.week.won.length > 0}>
+        {data.name}, the team won {data.wonCount} for {data.week.wonTotal} last week, {data.range}.
+      </p>
+      <p e:else>{data.name}, the team won no deal last week, {data.range}.</p>
+
+      <div e:if={data.week.won.length > 0}>
+        <h2>Won Last Week</h2>
+        <table
+          class="weekly-list"
+          role="presentation"
+          width="100%"
+          cellpadding="0"
+          cellspacing="0"
+        >
+          <tr e:for={deal of data.week.won}>
+            <td class="weekly-name">
+              <a href={deal.href}>{deal.name}</a>
+              <span class="weekly-detail">{deal.owner === "" ? "No owner" : deal.owner}, won {deal.closed}</span>
+            </td>
+            <td class="weekly-figure">{deal.amount}</td>
+          </tr>
+          <tr class="is-total">
+            <td class="weekly-name">Total</td>
+            <td class="weekly-figure">{data.week.wonTotal}</td>
+          </tr>
+        </table>
+      </div>
+
+      <h2>{data.week.quarter.quarter} Forecast</h2>
+      <table
+        class="weekly-list"
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+      >
+        <tr>
+          <td class="weekly-name">Won so far</td>
+          <td class="weekly-figure">{data.week.quarter.won}</td>
+        </tr>
+        <tr>
+          <td class="weekly-name">
+            Weighted open
+            <span class="weekly-detail">Deals still being worked that should close this quarter, each counted at its amount times its stage's chance to win</span>
+          </td>
+          <td class="weekly-figure">{data.week.quarter.weighted}</td>
+        </tr>
+        <tr class="is-total">
+          <td class="weekly-name">Forecast</td>
+          <td class="weekly-figure">{data.week.quarter.forecast}</td>
+        </tr>
+      </table>
+
+      <p class="weekly-action"><a class="button" href={data.url}>Open the forecast</a></p>
+    </Layout>
+  </body>
+</html>

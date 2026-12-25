@@ -1,0 +1,153 @@
+// Config for the build and the app.
+//
+// Import it anywhere. Values are constant folded at build time, so changing
+// one rebuilds the files that read it.
+//
+//   import config from "#config";
+//   let name = config.database.name;
+//
+// env("NAME", fallback) reads a variable from the active environment's file:
+// config/env/development.env, config/env/production.env, and so on.
+// env!("NAME") has no fallback, and the build fails when NAME is not set.
+//
+// Keys are server only. A /** @browser */ tag on a property puts that
+// property, and everything under it, in the browser bundle.
+//
+//   /** @browser */
+//   public: { appName: "Acme" },
+{
+  // What this scaffold is, in the words a person would search for. The
+  // scaffold list on the site and `elements scaffold` read these two.
+  description: "A company that sells to businesses: a public site with a talk to sales form, and a sales side with a live pipeline board, deals, companies and people, an activity timeline and a conversation on every record, tasks, a forecast, invoices for won deals and the books.",
+  keywords: ["crm", "sales pipeline", "leads", "contacts", "sales team", "customers", "invoicing"],
+
+  package: {
+    dependencies: {
+      "@elements/accounting-invoices": "^0.1.0",
+      "@elements/accounting-ledger": "^0.1.0",
+      "@elements/app": "^0.35.0",
+      "@elements/auth": "^0.1.0",
+      "@elements/auth-password": "^0.1.0",
+      "@elements/auth-two-factor": "^0.1.0",
+      "@elements/crm-activities": "^0.1.0",
+      "@elements/crm-deals": "^0.1.0",
+      "@elements/email": "^0.1.0",
+      "@elements/metrics-sales": "^0.1.0",
+      "@elements/ui": "^0.30.0",
+      "@elements/work-chat": "^0.1.0",
+      "@elements/work-clients": "^0.1.0",
+      "@elements/work-tasks": "^0.1.0",
+      "@types/node": "latest",
+    },
+  },
+
+  // Each package's settings. No section says where a page is: index.ts
+  // routes every page, and each page's template under app/pages passes the
+  // package's page its links.
+  authPassword: {
+    // An admin adds each person, so nobody signs up. The owner creates the
+    // first account at /signup#setup=<OWNER_SETUP_SECRET>, and that account
+    // gets firstUserRoles. The secret has no default: it is set the same way
+    // as INVOICE_TOKEN_SECRET below.
+    signUp: "closed",
+    ownerSetupSecret: env!("OWNER_SETUP_SECRET"),
+    firstUserRoles: ["sales", "manager", "admin"],
+  },
+  authTwoFactor: {
+    issuer: "CRM",
+  },
+  crmDeals: {
+    currency: "USD",
+  },
+  metricsSales: {
+    currency: "USD",
+  },
+  workClients: {
+    currency: "USD",
+  },
+  workTasks: {
+    currency: "USD",
+    weekTargetMinutes: 2400,
+  },
+
+  // The company's name and address are printed at the top of every invoice.
+  // tokenSecret signs the link a customer opens without signing in. It has
+  // no default: config/env/development.env gives INVOICE_TOKEN_SECRET its
+  // development value, and a build for a deploy fails until that
+  // environment's file sets a long random one.
+  accountingInvoices: {
+    currency: "USD",
+    numberPrefix: "INV-",
+    termsDays: 30,
+    tokenSecret: env!("INVOICE_TOKEN_SECRET"),
+    business: {
+      name: "CRM",
+      lines: ["100 Main Street", "Columbus, OH 43215"],
+      email: "accounts@crm.test",
+      phone: "(614) 555-0100",
+    },
+  },
+
+  // Every email the app sends is recorded and laid out by @elements/email.
+  // The section is not named email, because Elements reads its SMTP
+  // settings from the email block below. The signing secret signs
+  // unsubscribe links. It has no default either: EMAIL_SIGNING_SECRET is
+  // set the same way as INVOICE_TOKEN_SECRET.
+  mail: {
+    signingSecret: env!("EMAIL_SIGNING_SECRET"),
+    configurationSet: env("SES_CONFIGURATION_SET", ""),
+    snsTopicArn: env("SES_SNS_TOPIC_ARN", ""),
+    fromAddress: "sales@crm.test",
+    fromName: "CRM",
+    brandName: "CRM",
+    accentColor: "#1f2937",
+    postalAddress: "100 Main Street, Columbus, OH 43215",
+    // The name the unsubscribe page shows for the weekly email's topic.
+    topics: {
+      weekly: "The weekly sales email",
+    },
+  },
+
+  // The app runs as a demo: the sign-in page lists the demo users in
+  // app/demo/users.ts on a card. Set DEMO=false where real people sign in.
+  demo: {
+    enabled: env<boolean>("DEMO", true),
+  },
+
+  resolve: {
+    imports: {
+      "#config": "./config.jsoc",
+      "#app/*": "./app/*",
+    },
+  },
+
+  server: {
+    port: env<number>("PORT", 4300),
+    address: env("ADDRESS", "127.0.0.1"),
+  },
+
+  database: {
+    name: "crm",
+    host: env("DB_HOST", "127.0.0.1"),
+    port: env("DB_PORT", 5433),
+    user: env("DB_USER", "postgres"),
+    password: env("DB_PASSWORD", ""),
+    default: env("DB_DEFAULT", ""),
+    ssl: env("DB_SSL", ""),
+    sslRootCert: env("DB_SSL_ROOT_CERT", ""),
+  },
+
+  email: {
+    live: env<boolean>("EMAIL_LIVE", false),
+    from: "dev@example.com",
+    host: env("SMTP_HOST"),
+    port: env<number>("SMTP_PORT", 587),
+    user: env("SMTP_USER"),
+    password: env("SMTP_PASSWORD"),
+    startTls: true,
+  },
+
+  session: {
+    expires: "30d",
+  },
+}

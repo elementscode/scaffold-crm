@@ -1,0 +1,8 @@
+/* The manager's weekly email is drawn with the rules of the rep's: a list
+   on hairlines and a statement whose last line is its sum. */
+@import "#app/emails/weekly-rep/style.css";
+
+/* A line of a statement that is not a link reads at the weight of a name. */
+.email.weekly-manager .weekly-name {
+  color: #111827;
+}

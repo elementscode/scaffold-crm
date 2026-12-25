@@ -1,0 +1,56 @@
+import "./style.css";
+import favicon from "#app/shared/assets/favicons/favicon.svg";
+import type { LiveView } from "@elements/app";
+import { withCardBadges } from "@elements/crm-deals/models";
+import type { CardBadge } from "@elements/crm-deals/models";
+import type { BoardData } from "@elements/crm-deals/pages/board";
+import { Board } from "@elements/crm-deals/pages/board/template";
+import type { Follower } from "@elements/work-chat/models";
+import { DEAL, companyHref, dealHref } from "#app/shared/links";
+import { Shell } from "#app/shared/site";
+import { SiteLayout } from "#app/shared/templates/site-layout";
+
+/* The unread messages of each deal's conversation, by deal id, for the count
+   on the deal's card. unread is the signed-in person's live unread rows, the
+   ones the Inbox link of the menu counts, so a card's count changes when a
+   message is written or read. The object has no prototype, so an id is
+   only ever a key of its own. */
+function unreadBadges(unread: LiveView<Follower> | null | undefined): Record<string, CardBadge> {
+  const badges: Record<string, CardBadge> = Object.create(null);
+
+  for (const row of unread ?? []) {
+    if (row.subjectKind === DEAL && row.unread > 0) {
+      badges[row.subjectId] = {
+        count: row.unread,
+        label: row.unread === 1 ? "1 unread message" : `${row.unread} unread messages`,
+      };
+    }
+  }
+
+  return badges;
+}
+
+<html lang="en" class="page-deals-board" (
+  shell: Shell = { sidebarOpen: true, userName: "" },
+  data: BoardData,
+  private board: BoardData = withCardBadges(data, () => unreadBadges(shell.unread)),
+)>
+  <head>
+    <title>{data.title}</title>
+    <meta name="description" content="The open deals by stage, live.">
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+  </head>
+  <body>
+    <SiteLayout {shell} active="pipeline">
+      <Board
+        data={board}
+        links={{
+          deal: dealHref,
+          deals: "/b/deals",
+          newDeal: "/b/deals/new",
+          company: companyHref,
+        }}
+      />
+    </SiteLayout>
+  </body>
+</html>

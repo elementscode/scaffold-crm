@@ -1,0 +1,57 @@
+/*
+ * The page of a deal: the deals package's page in the main column and the
+ * deal's conversation in a side panel 360px wide. The panel stays in view
+ * while the main column scrolls, and is as tall as the window under the
+ * bar. In a space too narrow for both, the conversation goes under the deal
+ * at the chat's own height. The space is the page's own width, not the
+ * window's, so the side menu being open or collapsed counts.
+ */
+.deal-frame {
+  container-type: inline-size;
+}
+
+.deal-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22.5rem;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.deal-page-main {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.deal-page-chat {
+  position: sticky;
+  top: calc(var(--app-shell-header-height, 3.5rem) + var(--space-6));
+  height: calc(100dvh - var(--app-shell-header-height, 3.5rem) - var(--space-12));
+  min-height: 24rem;
+  min-width: 0;
+}
+
+@container (max-width: 62rem) {
+  .deal-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deal-page-chat {
+    position: static;
+    height: 36rem;
+  }
+}
+
+/*
+ * The conversation of a company or a person, in the second of the two
+ * regions their page gives an app. Its heading is the size of the "Activity"
+ * heading of the timeline in the first region.
+ */
+.record-chat {
+  min-width: 0;
+}
+
+.record-chat-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
