@@ -1,4 +1,4 @@
-import { db } from "@elements/app";
+import { db, uuidv7 } from "@elements/app";
 import * as auth from "@elements/auth";
 import * as crmActivities from "@elements/crm-activities";
 import { ActivityKind } from "@elements/crm-activities/models";
@@ -16,13 +16,10 @@ import type { TeamMember } from "#app/shared/people";
  * no deal in, and count only the rows of the people they add here.
  */
 
-let made = 0;
-
-/* A text no other call of a test file gets, for a name that must be unique. */
+/* A text no other call gets, in this test file or in one that runs beside
+   it, for a name that must be unique: the text and a new id. */
 function unique(text: string): string {
-  made += 1;
-
-  return `${text} ${Date.now()}-${made}`;
+  return `${text} ${uuidv7()}`;
 }
 
 /** Noon of a day on the server's clock, the instant a test backdates a write to. */
