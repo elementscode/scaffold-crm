@@ -103,18 +103,38 @@ test("the demo card", () => {
     equal(shownDemoUsers(false), []);
   });
 
-  test("the demo users are rows of the development database with their roles, and of no other environment's", () => {
+  /*
+   * The demo migration applies in the development environment only. A
+   * development machine keeps one database for every environment it runs,
+   * so under another environment there the rows are in it when development
+   * was built first and absent otherwise: all six or none, since the
+   * migration is one transaction. A deploy machine's database is its own.
+   */
+  test("the demo users are rows with their roles in development, a deploy machine has none, and a development machine has all or none", () => {
     const development = env() === "development";
+    const deploy = isDeployMachine();
+    let found = 0;
 
     for (const demo of DEMO_USERS) {
       const user = auth.findUserByEmail(demo.email);
 
-      if (development) {
-        equal(user?.name, demo.name, demo.email);
-        equal(user?.roles, [...demo.roles].sort(), demo.email);
-      } else {
+      if (!development && deploy) {
         equal(user, undefined, demo.email);
+
+        continue;
       }
+
+      if (!development && user === undefined) {
+        continue;
+      }
+
+      found += 1;
+      equal(user?.name, demo.name, demo.email);
+      equal(user?.roles, [...demo.roles].sort(), demo.email);
+    }
+
+    if (!development) {
+      assert(found === 0 || found === DEMO_USERS.length, `${found} of ${DEMO_USERS.length} demo users`);
     }
   });
 });
