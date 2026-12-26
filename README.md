@@ -1,3 +1,5 @@
+![The CRM scaffold's home page, for a company that installs commercial refrigeration: the headline, a Talk to sales button, and the service area, site survey and service call details.](.github/crm.png)
+
 # CRM
 
 CRM is a scaffold for a company whose sales team sells to businesses: a
